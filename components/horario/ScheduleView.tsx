@@ -53,6 +53,9 @@ export default function ScheduleView({ course, setCourse, filter, setFilter, sel
     return groups
   }, [courseBlocks, selectedDays, filter])
 
+  // Bloques que no se pueden ubicar en la grilla porque su horario no se entiende
+  const sinUbicar = useMemo(() => courseBlocks.filter((b) => !rangoHorario(b.horario)), [courseBlocks])
+
   const esRecreo = (start: string, end: string) => recreos.some((r) => {
     const rango = rangoHorario(r.horario)
     return rango && rango[0] === start && rango[1] === end
@@ -132,6 +135,15 @@ export default function ScheduleView({ course, setCourse, filter, setFilter, sel
       </div>
       <span className="text-slate-600">Doble clic en los cuadrados para editarlos</span>
     </div>
+
+    {sinUbicar.length > 0 && (
+      <div role="alert" className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
+        <p className="font-bold">⚠️ {sinUbicar.length === 1 ? 'Hay 1 bloque que no aparece' : `Hay ${sinUbicar.length} bloques que no aparecen`} en la grilla porque el horario no se entiende. Hacé clic para corregirlo:</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {sinUbicar.map((b) => <button key={b.id} onClick={() => setEditing(b)} className="rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-bold hover:bg-amber-100">{b.tipo === 'Recreo' ? 'Recreo' : b.materia} · {b.dia} · “{b.horario || 'sin horario'}”</button>)}
+        </div>
+      </div>
+    )}
 
     <div className="w-full max-w-full overflow-x-auto rounded-2xl">
     <div ref={tableRef} className="relative w-full min-w-[850px] bg-white p-4 sm:p-6 rounded-2xl shadow-xl print:shadow-none print:p-0">

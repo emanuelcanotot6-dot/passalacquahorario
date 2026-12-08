@@ -80,17 +80,38 @@ export function cursoArchivo(curso: string): string {
   return curso.replace(/°/g, '')
 }
 
-export const timePattern = /(\d{1,2}:\d{2})\s*[-– aA]+\s*(\d{1,2}:\d{2})/i
+/**
+ * Reconoce horarios escritos de muchas formas:
+ * "07:40–08:40", "7:40 - 8:40", "07.40 a 08.40", "7h40-8h40", "07:40 hs - 08:40 hs", "07:40—08:40", "0740-0840".
+ */
+const patronHorario = /(\d{1,2})\s*[:.h]?\s*(\d{2})\s*(?:hs?\.?)?\s*(?:-|–|—|a|al|hasta)\s*(\d{1,2})\s*[:.h]?\s*(\d{2})\s*(?:hs?\.?)?/i
 
 export function timeToMins(t: string): number {
   const [h, m] = t.split(':').map(Number)
   return h * 60 + m
 }
 
-/** Devuelve [inicio, fin] normalizados a HH:MM, o null si el horario no se puede leer. */
+/** Devuelve [inicio, fin] normalizados a HH:MM, o null si el horario no se puede leer o no es válido. */
 export function rangoHorario(horario: string): [string, string] | null {
-  const m = horario.match(timePattern)
-  return m ? [m[1].padStart(5, '0'), m[2].padStart(5, '0')] : null
+  const m = (horario || '').match(patronHorario)
+  if (!m) return null
+  const [h1, m1, h2, m2] = [m[1], m[2], m[3], m[4]].map(Number)
+  if (h1 > 23 || h2 > 23 || m1 > 59 || m2 > 59) return null
+  const ini = `${String(h1).padStart(2, '0')}:${String(m1).padStart(2, '0')}`
+  const fin = `${String(h2).padStart(2, '0')}:${String(m2).padStart(2, '0')}`
+  if (timeToMins(fin) <= timeToMins(ini)) return null
+  return [ini, fin]
+}
+
+/** Escribe el horario siempre igual: "07:40–08:40". Devuelve null si no se entiende. */
+export function normalizarHorario(horario: string): string | null {
+  const r = rangoHorario(horario)
+  return r ? `${r[0]}–${r[1]}` : null
+}
+
+/** ¿Se superponen dos rangos [inicio, fin]? */
+export function seSuperponen(a: [string, string], b: [string, string]): boolean {
+  return timeToMins(a[0]) < timeToMins(b[1]) && timeToMins(b[0]) < timeToMins(a[1])
 }
 
 /** Mismo curso, materia, docente y grupo: los bloques "hermanos" comparten suplente. */
