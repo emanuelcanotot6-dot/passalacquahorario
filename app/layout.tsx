@@ -1,23 +1,18 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Gestión de Horarios · E.E.S.T. N° 6',
   description: 'Sistema de gestión de horarios y relevamiento de paro de la E.E.S.T. N° 6 de Banfield.',
-  generator: 'v0.app',
   icons: {
-    icon: '/logo.png',
-    apple: '/logo.png',
+    icon: '/favicon-48.png',
+    apple: '/apple-icon.png',
   },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#0b5c46',
 }
 
 export default function RootLayout({
@@ -27,10 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="antialiased">
-        {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-      </body>
+      <head>
+        <link rel="preload" href="/fondo.webp" as="image" type="image/webp" />
+      </head>
+      <body className="antialiased">{children}</body>
     </html>
   )
 }
